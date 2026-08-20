@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#02030b">
+<title>EVOKER ACTIVATION</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02030b;color:#fff;font-family:Arial,Helvetica,sans-serif}
+body{
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 50% 38%,rgba(38,58,190,.38),transparent 38%),
+ linear-gradient(145deg,#02030b,#07113a 55%,#02030b);
+}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.screen.active{opacity:1;pointer-events:auto}
+.scanlines{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.07;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px)}
+.particles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.particle{position:absolute;width:3px;height:3px;background:#1d5cff;box-shadow:0 0 12px #2b64ff;animation:float linear infinite}
+.evokerIcon{width:155px;height:95px;position:relative;transform:rotate(-12deg);filter:drop-shadow(0 0 18px #1255ff);margin:0 auto 30px}
+.evokerIcon:before{content:"";position:absolute;left:12px;top:23px;width:115px;height:48px;border:3px solid #dce6ff;border-radius:10px 5px 8px 12px;background:linear-gradient(120deg,#11172b,#252d48)}
+.evokerIcon:after{content:"";position:absolute;right:2px;top:35px;width:40px;height:27px;border:3px solid #dce6ff;border-left:0;border-radius:0 8px 8px 0}
+.grip{position:absolute;left:77px;top:61px;width:28px;height:52px;background:#111522;border:3px solid #aebbe8;border-top:0;transform:rotate(13deg);border-radius:0 0 9px 9px}
+.ring{position:absolute;left:105px;top:37px;width:23px;height:23px;border:3px solid #2d65ff;border-radius:50%;box-shadow:0 0 12px #2d65ff}
+.label{font-size:17px;letter-spacing:9px;font-weight:800;text-shadow:0 0 15px #245cff}
+.nfc{font-size:10px;letter-spacing:4px;color:#8792bd;margin-top:12px}
+.bar{width:150px;height:2px;background:#164fff;box-shadow:0 0 12px #164fff;margin:25px auto 0;animation:bar 1.4s infinite}
+.time{font-size:clamp(75px,25vw,170px);font-weight:900;letter-spacing:-7px;text-shadow:0 0 12px #fff,0 0 40px #3158ff}
+.subtitle{margin-top:8px;font-size:12px;letter-spacing:7px;color:#7e8bbd}
+.persona{font-size:clamp(58px,18vw,145px);font-weight:1000;font-style:italic;letter-spacing:-7px;transform:skew(-8deg);text-shadow:5px 5px 0 #254cff,0 0 20px #6c83ff,0 0 70px #1648ff;animation:personaIn .35s ease-out,glitch 1.2s infinite}
+.activation{margin-top:25px;font-size:11px;letter-spacing:5px;color:#8490c4}
+.transitionWrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#02030b}
+.bluePulse{position:absolute;width:12vmax;height:12vmax;border-radius:50%;border:2px solid #2d63ff;box-shadow:0 0 25px #2d63ff,0 0 90px #173cff;animation:pulseRing 1.6s ease-out infinite}
+.bluePulse:nth-child(2){animation-delay:.35s}.bluePulse:nth-child(3){animation-delay:.7s}
+.transitionText{position:relative;z-index:2;font-size:clamp(18px,5vw,38px);font-weight:900;letter-spacing:7px;text-shadow:0 0 20px #3d65ff;animation:textPulse 1.2s infinite}
+.transitionSub{position:absolute;z-index:2;margin-top:105px;font-size:10px;letter-spacing:5px;color:#8b98c7}
+.videoScreen{background:#000}
+.videoBox{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000}
+#personaVideo{width:100%;height:100%;object-fit:contain;background:#000}
+.videoGlow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px rgba(25,62,255,.25)}
+.videoControls{position:absolute;z-index:5;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;opacity:.85}
+.videoBtn{border:1px solid #4265b8;background:rgba(3,7,25,.78);color:#d4ddff;border-radius:4px;padding:9px 14px;font-size:10px;letter-spacing:2px;cursor:pointer}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:100}
+.flash.active{animation:flash .25s ease-out}
+
+/* Start Overlay für Audio Autoplay Restriktionen */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(2,3,11,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.overlayBtn{border:2px solid #2d65ff;padding:15px 30px;background:#07113a;color:#fff;font-size:14px;font-weight:bold;letter-spacing:4px;border-radius:6px;box-shadow:0 0 20px #2d65ff;animation:pulse 1.5s infinite}
+
+@keyframes personaIn{from{transform:translateX(-80px) skew(-8deg) scale(1.25);opacity:0}to{transform:translateX(0) skew(-8deg) scale(1);opacity:1}}
+@keyframes glitch{0%,90%,100%{filter:none}92%{transform:translateX(4px) skew(-8deg)}94%{transform:translateX(-4px) skew(-8deg)}96%{transform:translateX(2px) skew(-8deg)}}
+@keyframes flash{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}
+@keyframes bar{0%,100%{opacity:.25;transform:scaleX(.65)}50%{opacity:1;transform:scaleX(1)}}
+@keyframes float{from{transform:translateY(110vh) rotate(0deg);opacity:0}10%{opacity:.8}90%{opacity:.8}to{transform:translateY(-10vh) rotate(360deg);opacity:0}}
+@keyframes pulseRing{0%{transform:scale(.4);opacity:0}25%{opacity:1}100%{transform:scale(5);opacity:0}}
+@keyframes textPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+</style>
+</head>
+
+<body>
+<div class="particles" id="particles"></div>
+<div class="scanlines"></div>
+<div class="flash" id="flash"></div>
+
+<!-- Touch/Click Overlay zur Freischaltung des Sounds auf Mobilgeräten -->
+<div id="startOverlay" class="overlay">
+  <div class="overlayBtn">TAP TO CONNECT EVOKER</div>
+</div>
+
+<section id="start" class="screen active">
+  <div>
+    <div class="evokerIcon"><div class="grip"></div><div class="ring"></div></div>
+    <div class="label">EVOKER</div>
+    <div class="nfc">NFC SIGNAL DETECTED</div>
+    <div class="bar"></div>
+  </div>
+</section>
+
+<section id="clock" class="screen">
+  <div><div class="time">01:00</div><div class="subtitle">THE DARK HOUR</div></div>
+</section>
+
+<section id="persona" class="screen">
+  <div><div class="persona">PERSONA!</div><div class="activation">EVOKER ACTIVATION</div></div>
+</section>
+
+<section id="transition" class="screen">
+  <div class="transitionWrap">
+    <div class="bluePulse"></div><div class="bluePulse"></div><div class="bluePulse"></div>
+    <div class="transitionText">SUMMONING...</div>
+    <div class="transitionSub">THE DARK HOUR HAS BEGUN</div>
+  </div>
+</section>
+
+<section id="videoScreen" class="screen videoScreen">
+  <div class="videoBox">
+    <!-- Das Video ist dauerhaft stummgeschaltet (muted), um die Sprachausgabe zu entfernen -->
+    <video id="personaVideo" playsinline muted preload="auto">
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+    </video>
+
+    <!-- Passende Persona 3 Musik (Full Moon Full Life) -->
+    <audio id="personaAudio" preload="auto">
+      <source src="https://ia801503.us.archive.org/15/items/persona-3-reload-ost/01.%20Full%20Moon%20Full%20Life.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="videoGlow"></div>
+    <div class="videoControls">
+      <button class="videoBtn" id="soundBtn">🔇 TON AUS</button>
+      <button class="videoBtn" id="restartBtn">↻ NOCHMAL</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const screens={
+ start:document.getElementById("start"),
+ clock:document.getElementById("clock"),
+ persona:document.getElementById("persona"),
+ transition:document.getElementById("transition"),
+ videoScreen:document.getElementById("videoScreen")
+};
+const flash=document.getElementById("flash");
+const video=document.getElementById("personaVideo");
+const audio=document.getElementById("personaAudio");
+const soundBtn=document.getElementById("soundBtn");
+const restartBtn=document.getElementById("restartBtn");
+const overlay=document.getElementById("startOverlay");
+
+function show(name){
+ Object.values(screens).forEach(s=>s.classList.remove("active"));
+ screens[name].classList.add("active");
+}
+
+function vibrate(pattern){
+ if(navigator.vibrate) navigator.vibrate(pattern);
+}
+
+function flashScreen(){
+ flash.classList.remove("active");
+ void flash.offsetWidth;
+ flash.classList.add("active");
+}
+
+function activateVideo(){
+ show("videoScreen");
+ video.currentTime=0;
+ audio.currentTime=0;
+ 
+ // Video bleibt stumm (ohne Streamer-Stimme), Musik spielt synchron
+ video.muted=true;
+ video.play().catch(()=>{});
+ audio.play().catch(()=>{});
+ soundBtn.textContent="🔊 TON AN";
+}
+
+function activateEvoker(){
+ show("start");
+ vibrate(80);
+
+ setTimeout(()=>{show("clock");vibrate([50,40,50]);},1000);
+
+ setTimeout(()=>{flashScreen();show("persona");vibrate([100,50,100,50,200]);},2600);
+
+ setTimeout(()=>{show("transition");vibrate(70);},3900);
+
+ setTimeout(()=>{activateVideo();},5500);
+}
+
+function createParticles(){
+ const box=document.getElementById("particles");
+ for(let i=0;i<35;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"%";
+  p.style.animationDuration=(5+Math.random()*9)+"s";
+  p.style.animationDelay=(-Math.random()*12)+"s";
+  box.appendChild(p);
+ }
+}
+
+overlay.addEventListener("click",()=>{
+ overlay.style.display="none";
+ activateEvoker();
+});
+
+soundBtn.addEventListener("click",()=>{
+ if(audio.paused){
+  audio.play();
+  soundBtn.textContent="🔊 TON AN";
+ }else{
+  audio.pause();
+  soundBtn.textContent="🔇 TON AUS";
+ }
+});
+
+restartBtn.addEventListener("click",()=>{
+ video.currentTime=0;
+ audio.currentTime=0;
+ video.play().catch(()=>{});
+ audio.play().catch(()=>{});
+});
+
+video.addEventListener("ended",()=>{
+ audio.pause();
+ setTimeout(()=>{show("start");overlay.style.display="flex";},1200);
+});
+
+createParticles();
+</script>
+</body>
+</html>
